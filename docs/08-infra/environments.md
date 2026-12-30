@@ -33,7 +33,7 @@
 | 対象 | 元のコミット | ビルド | 置き先 | 方式 | ロールバック |
 |---|---|---|---|---|---|
 | fe | 7-2 の固定先 | npm ci の後に npm run build（Vite が静的ファイルを出す） | RES-2（RES-1 で配信） | ビルド成果物を S3（RES-2）に同期し、CloudFront（RES-1）のキャッシュを無効化する | 前に成功したデプロイの実行を Re-run all jobs で再実行する |
-| be | 7-2 の固定先 | npm ci（依存を入れる。TypeScript を直接実行し追加のビルドをしない） | RES-5（RES-9 を経由） | 配布物を S3（RES-9）に置き、SSM Run Command で EC2（RES-5）に展開して /opt/app/current を向け替え、app を再起動する | 前に成功したデプロイの実行を Re-run all jobs で再実行する |
+| be | 7-2 の固定先 | npm ci の後に npm run build（dist を作る）。実行に要らない依存を除いてリポジトリの全体を配布物にする | RES-5（RES-9 を経由） | 配布物を S3（RES-9）に置き、SSM Run Command で EC2（RES-5）に展開して /opt/app/current を向け替え、app を再起動する | 前に成功したデプロイの実行を Re-run all jobs で再実行する |
 
 ## 疎通の確認
 

@@ -4,16 +4,16 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 8-1 構成図とリソース一覧 | `docs/08-infra/architecture.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
-| 8-2 環境とデプロイ方式 | `docs/08-infra/environments.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
-| 8-3 依頼の一覧 | `docs/08-infra/requests.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
-| 8-5 連携の確認記録 | `docs/08-infra/pipeline.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
-| 8-7 デプロイ手順 | `docs/08-infra/deploy.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
-| 8-8 稼働記録 | `docs/08-infra/operation.md` | dac8fc8240f7728deeeb35d76677148a13588065 |
+| 8-1 構成図とリソース一覧 | `docs/08-infra/architecture.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-2 環境とデプロイ方式 | `docs/08-infra/environments.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-3 依頼の一覧 | `docs/08-infra/requests.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-5 連携の確認記録 | `docs/08-infra/pipeline.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-7 デプロイ手順 | `docs/08-infra/deploy.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-8 稼働記録 | `docs/08-infra/operation.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T16:46:03.433Z
+- 実行日時: 2026-12-30T18:46:08.468Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-8.result.json`
@@ -36,23 +36,18 @@
 
 ### AI レビューの所見
 
-- 重大度: 中
-  - 場所: `docs/08-infra/requests.md:12`、`docs/08-infra/environments.md:36`、`docs/08-infra/deploy.md:13`、`modules/be/user_data.sh.tftpl:42`
-  - 反する入力: 固定入力 5-7 実行環境要件（`.ccsdd/inputs/07/todo3-be/docs/05-backend/runtime-requirements.md`）と食い違う。be の実行方式に関わり、次段階（段階 10 の試験は稼働環境を使う）にも影響する
-  - 確かめた事実: `requests.md:12` に be の `npm run build`（`tsc -p tsconfig.build.json`）が `dist/server.js` を出し「5-7 と 6-3 の固定先で既に満たしている」とある。`environments.md:36` のビルドは「`npm run build`（`dist` を作る）」、`deploy.md:13` も `build-be`、`user_data.sh.tftpl:42` は `ExecStart=/usr/bin/node dist/server.js`。一方、固定入力 5-7 は be の起動を「`node src/server.ts` で起動」「追加のビルドを前提にしない」とし、`scripts.start` を `node src/server.ts` とする。build・`tsc`・`dist` の記述は無い。エクスポートされた be 入力は `docs/05-backend/` の 2 ファイルのみで、be の `package.json`・`tsconfig.build.json` は固定先に含まれず照合できないため、「be に build が実在するか」自体は所見にしていない。`operation.md` の疎通は 3 種すべて合格で、稼働環境では `node dist/server.js` が動いた形跡がある
-
 - 重大度: 低
-  - 場所: `docs/08-infra/environments.md:22`
-  - 次の段階への影響: なし（テンプレート 8-2「設定値の配置」の「置き場」の精度）
-  - 確かめた事実: `environments.md:22` は `VITE_API_BASE_URL` の置き場を「Terraform のコード」とし、用途欄に「IaC の出力 `be_url` から」と注記する。構成規約「デプロイの workflow が読む出力」では `be_url` を `read-outputs` が `build-fe` の `VITE_API_BASE_URL` へ渡すとあり、値の実体は IaC の出力で Terraform のコードに直接は無い
+  - 場所: `docs/08-infra/architecture.md:60`、`docs/08-infra/architecture.md:67`（「非機能要件との対応」の表）
+  - 次の段階への影響: なし（NFR の網羅と記入の形式は機械チェックで合格。読みやすさの指摘）
+  - 確かめた事実: 構成に対応するリソースが無い非機能要件の対応欄に、`段階 10（負荷試験の上限で、構成に対応するリソースは無い）`・`段階 11（個人情報を扱わない前提で、構成に対応するリソースは無く、評価は段階 11）` のように「段階 n（理由）」の形で書かれた行と、「環境とデプロイ方式」で書かれた行が混在する。どちらも 8-1 の記入の規定（`RES-<n>` ／「環境とデプロイ方式」／「段階 n（理由）」のいずれか）に沿っており、形式違反ではない。基準を一貫させると読み手が追いやすいが、修正は必須ではない
 
 ## 人の判定
 
-- 判定: 条件付き Go
-- 判定者: kokko333
-- 日付: 2026-12-31
-- 条件: todo3-be の 5-7 実行環境要件（`docs/05-backend/runtime-requirements.md`）のランタイムの行が、稼働環境の起動の形（`npm run build` で `dist` を作り、`node dist/server.js` で起動する）を書いていない。前段階の成果物の変更として、todo3-be への依頼の Issue で、実行環境要件を配る形に合わせる（https://github.com/k3-ccsdd-ecosystem/todo3-infra/issues/10）
-- 理由: 機械チェックは全項目が合格。稼働記録の疎通 3 件が合格し、代表画面の URL をブラウザで開いて、タスクの入力欄と追加のボタンが表示され、タスクの一覧の API が 200 を返すことを確かめた。AI レビューの重大度 中の所見（be の起動の形が、固定入力の 5-7 と稼働環境で違う）を確かめ、be の package.json の build と構成規約の dist の起動が実在するので、稼働環境の形は正しく、5-7 の記述を直す点として条件にした。重大度 低の所見（VITE_API_BASE_URL の置き場の書き方）は、次の段階への影響が無いので条件にしない。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
+- 判定者: {{GitHub アカウント}}
+- 日付: {{YYYY-MM-DD}}
+- 条件: {{条件付き Go の条件、なければ「なし」}}
+- 理由: {{判定の理由}}
 
 ## 引き渡し物
 

@@ -13,19 +13,17 @@ output "fe_url" {
   value       = "https://${module.fe.distribution_domain_name}"
 }
 
-# 次の 3 つは BE のモジュール（RES-4・RES-5・RES-9）の Issue が module.be の値に差し替える。
-# 番号の最も小さい RES の Issue（RES-1）が、デプロイの workflow が読む出力の名前を先に用意する
 output "be_url" {
   description = "BE の URL（read-outputs・smoke・system-test が読む）"
-  value       = ""
+  value       = module.be.url
 }
 
 output "be_instance_id" {
   description = "BE の EC2 のインスタンスの ID（deploy-be が読む）"
-  value       = ""
+  value       = module.be.instance_id
 }
 
 output "be_artifact_bucket_name" {
   description = "BE の配布物を置く S3 バケット名（deploy-be が読む）"
-  value       = ""
+  value       = module.be.artifact_bucket_name
 }

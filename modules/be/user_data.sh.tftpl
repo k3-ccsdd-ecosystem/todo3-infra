@@ -1,0 +1,54 @@
+#!/bin/bash
+# BE のホストの初回起動の設定（RES-5）。SSM Agent は Amazon Linux 2023 に同梱され、
+# AWS CLI も同梱される。配布物の展開と app の再起動はデプロイ（SSM Run Command）が行う。
+set -euo pipefail
+
+# Node.js 24（24.20.0 以上。24.15.0〜24.19.0 と 26.0.0〜26.7.0 はエージェントの読み込みで異常終了する）。
+# NodeSource の 24.x は最新の 24 系を入れるため、異常終了する版の範囲に当たらない。
+curl -fsSL https://rpm.nodesource.com/setup_24.x | bash -
+dnf install -y nodejs
+
+# データ用ボリューム（RES-6）。Terraform がインスタンスの作成の後にアタッチするため、
+# デバイスが現れるのを待ち、未フォーマットなら XFS で初期化して /var/lib/app に永続マウントする。
+# SQLite のファイルは /opt/app/releases の外（/var/lib/app）に置き、入れ替えでも残す（NFR-10）。
+DATA_DIR=/var/lib/app
+DEVICE=/dev/nvme1n1
+for i in $(seq 1 60); do
+  if [ -b "$DEVICE" ]; then break; fi
+  sleep 5
+done
+if ! blkid "$DEVICE"; then
+  mkfs.xfs "$DEVICE"
+fi
+mkdir -p "$DATA_DIR"
+UUID=$(blkid -s UUID -o value "$DEVICE")
+grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $DATA_DIR xfs defaults,nofail 0 2" >> /etc/fstab
+mount -a
+
+# アプリの配置（デプロイが /opt/app/releases/<コミット>/ に展開し /opt/app/current を向け替える）。
+mkdir -p /opt/app/releases
+
+# systemd のユニット app。作業ディレクトリ /opt/app/current、起動 node dist/server.js、
+# 設定値 PORT・CORS_ORIGIN・DATABASE_PATH（環境とデプロイ方式の「設定値の配置」）。
+cat > /etc/systemd/system/app.service <<'UNIT'
+[Unit]
+Description=todo3 BE app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/app/current
+ExecStart=/usr/bin/node dist/server.js
+Environment=PORT=${port}
+Environment=CORS_ORIGIN=${cors_origin}
+Environment=DATABASE_PATH=${database_path}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable app.service

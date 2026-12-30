@@ -1,4 +1,5 @@
 data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
 
 locals {
   # 環境の値はコードに書く（構成規約）。設定値 PORT・DATABASE_PATH は Terraform のコードに置く
@@ -8,6 +9,15 @@ locals {
 
   # S3 バケット名はアカウントをまたいで一意にする必要があるため、アカウント ID を含める
   artifact_bucket_name = "${var.name_prefix}-be-artifacts-${data.aws_caller_identity.current.account_id}"
+
+  # SLI-2 の計装。APM と Infrastructure エージェントのアプリ名（SLI-2 の NRQL の appName = todo3-be）
+  newrelic_app_name = "${var.name_prefix}-be"
+
+  # ライセンスキーの SSM Parameter Store のパラメータ名（所有者が SecureString で置く）。
+  # Terraform はパラメータを作らず、値を読むデータソースを使わない（state に値を入れない）。
+  # インスタンスのロールに、この ARN だけに絞った ssm:GetParameter を足す
+  license_key_parameter_name = "/newrelic/license-key"
+  license_key_parameter_arn  = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.license_key_parameter_name}"
 }
 
 # ---------------------------------------------------------------------------
@@ -88,6 +98,23 @@ resource "aws_iam_role_policy" "artifact_read" {
   policy = data.aws_iam_policy_document.artifact_read.json
 }
 
+# SLI-2 の計装。ライセンスキーの SSM パラメータ（SecureString）だけを読む権限に絞る。
+# BE のホストが起動のたびにこの値を読み、/run の root だけが読めるファイルに書く
+data "aws_iam_policy_document" "newrelic_license_read" {
+  statement {
+    sid       = "ReadNewRelicLicenseParameter"
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
+    resources = [local.license_key_parameter_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "newrelic_license_read" {
+  name   = "${var.name_prefix}-be-newrelic-license-read"
+  role   = aws_iam_role.be.id
+  policy = data.aws_iam_policy_document.newrelic_license_read.json
+}
+
 resource "aws_iam_instance_profile" "be" {
   name = "${var.name_prefix}-be"
   role = aws_iam_role.be.name
@@ -149,9 +176,12 @@ resource "aws_instance" "be" {
   iam_instance_profile   = aws_iam_instance_profile.be.name
 
   user_data = templatefile("${path.module}/user_data.sh.tftpl", {
-    port          = local.port
-    cors_origin   = var.cors_origin
-    database_path = local.database_path
+    port                       = local.port
+    cors_origin                = var.cors_origin
+    database_path              = local.database_path
+    newrelic_app_name          = local.newrelic_app_name
+    license_key_parameter_name = local.license_key_parameter_name
+    region                     = data.aws_region.current.region
   })
 
   # ユーザーデータ（ユニットを作る）が変わったらホストを入れ替える。

@@ -8,6 +8,11 @@ set -euo pipefail
 curl -fsSL https://rpm.nodesource.com/setup_24.x | bash -
 dnf install -y nodejs
 
+# New Relic の Infrastructure エージェント（SLI-2 の計装。ホストの計測を New Relic へ送る）。
+# ライセンスキーは永続ファイルに置かず、newrelic-license.service が /run の下に書く値を読む。
+curl -fsSL -o /etc/yum.repos.d/newrelic-infra.repo https://download.newrelic.com/infrastructure_agent/linux/yum/amazonlinux/2023/x86_64/newrelic-infra.repo
+dnf install -y newrelic-infra
+
 # データ用ボリューム（RES-6）。Terraform がインスタンスの作成の後にアタッチするため、
 # デバイスが現れるのを待ち、未フォーマットなら XFS で初期化して /var/lib/app に永続マウントする。
 # SQLite のファイルは /opt/app/releases の外（/var/lib/app）に置き、入れ替えでも残す（NFR-10）。
@@ -28,21 +33,73 @@ mount -a
 # アプリの配置（デプロイが /opt/app/releases/<コミット>/ に展開し /opt/app/current を向け替える）。
 mkdir -p /opt/app/releases
 
-# systemd のユニット app。作業ディレクトリ /opt/app/current、起動 node dist/server.js、
-# 設定値 PORT・CORS_ORIGIN・DATABASE_PATH（環境とデプロイ方式の「設定値の配置」）。
+# ライセンスキーの読み取り（SLI-2 の計装）。ユニットの起動の前に、インスタンスのロールで
+# SSM Parameter Store の SecureString（${license_key_parameter_name}）を読み、root だけが読める
+# /run の下のファイル（mode 0600）に書く。/run は再起動で消えるため、起動のたびに読み直す。
+# APM エージェントは NEW_RELIC_LICENSE_KEY、Infrastructure エージェントは NRIA_LICENSE_KEY で受け取る。
+cat > /usr/local/bin/fetch-newrelic-license.sh <<'FETCH'
+#!/bin/bash
+set -euo pipefail
+KEY=$(aws ssm get-parameter --name '${license_key_parameter_name}' --with-decryption --query Parameter.Value --output text --region ${region})
+mkdir -p /run/newrelic
+umask 077
+cat > /run/newrelic/app.env <<ENV
+NEW_RELIC_LICENSE_KEY=$KEY
+NRIA_LICENSE_KEY=$KEY
+ENV
+chmod 0600 /run/newrelic/app.env
+FETCH
+chmod 0755 /usr/local/bin/fetch-newrelic-license.sh
+
+# ライセンスキーを /run に書く oneshot ユニット。app と newrelic-infra の起動の前に動く。
+cat > /etc/systemd/system/newrelic-license.service <<'LICENSE'
+[Unit]
+Description=Fetch New Relic license key into /run
+After=network-online.target
+Wants=network-online.target
+Before=app.service newrelic-infra.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/fetch-newrelic-license.sh
+
+[Install]
+WantedBy=multi-user.target
+LICENSE
+
+# Infrastructure エージェントのライセンスキーを /run のファイルから渡す（永続ファイルに置かない）。
+mkdir -p /etc/systemd/system/newrelic-infra.service.d
+cat > /etc/systemd/system/newrelic-infra.service.d/10-license.conf <<'INFRADROPIN'
+[Unit]
+Requires=newrelic-license.service
+After=newrelic-license.service
+
+[Service]
+EnvironmentFile=/run/newrelic/app.env
+INFRADROPIN
+
+# systemd のユニット app。作業ディレクトリ /opt/app/current、設定値 PORT・CORS_ORIGIN・DATABASE_PATH
+# （環境とデプロイ方式の「設定値の配置」）。起動の引数 --import newrelic/esm-loader.mjs -r newrelic は、
+# APM エージェントをアプリより先に読み込む（SLI-2 の計装）。NEW_RELIC_APP_NAME と New Relic への
+# ログの転送を環境変数で設定し、ライセンスキーは newrelic-license.service が書く /run のファイルで渡す。
 cat > /etc/systemd/system/app.service <<'UNIT'
 [Unit]
 Description=todo3 BE app
-After=network-online.target
+After=network-online.target newrelic-license.service
 Wants=network-online.target
+Requires=newrelic-license.service
 
 [Service]
 Type=simple
 WorkingDirectory=/opt/app/current
-ExecStart=/usr/bin/node dist/server.js
+ExecStart=/usr/bin/node --import newrelic/esm-loader.mjs -r newrelic dist/server.js
 Environment=PORT=${port}
 Environment=CORS_ORIGIN=${cors_origin}
 Environment=DATABASE_PATH=${database_path}
+Environment=NEW_RELIC_APP_NAME=${newrelic_app_name}
+Environment=NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED=true
+EnvironmentFile=/run/newrelic/app.env
 Restart=always
 RestartSec=5
 
@@ -51,4 +108,6 @@ WantedBy=multi-user.target
 UNIT
 
 systemctl daemon-reload
+systemctl enable newrelic-license.service
+systemctl enable newrelic-infra.service
 systemctl enable app.service

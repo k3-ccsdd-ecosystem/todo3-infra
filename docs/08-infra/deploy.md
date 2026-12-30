@@ -9,8 +9,8 @@
 
 | 対象 | 元のコミット | workflow | 読む出力 | 確かめ方 |
 |---|---|---|---|---|
-| fe | 3772a51b631585f84df1cfea0500f8e5aee3941d | `.github/workflows/deploy.yml`（`build-fe`、`deploy-fe`） | be_url（`read-outputs` が `build-fe` のビルドに渡す `VITE_API_BASE_URL`）、fe_bucket_name、fe_distribution_id（`deploy-fe`） | `smoke` が fe_url の `/` を 200・タスク一覧の画面の HTML で確かめる（8-2 の「疎通の確認」の代表画面） |
-| be | 7e70a192e2672a68be3b3710a9e3d91b4704ba52 | `.github/workflows/deploy.yml`（`build-be`、`deploy-be`） | be_instance_id、be_artifact_bucket_name（`deploy-be`） | `smoke` が be_url の `/health` を 200・本文 `{"status":"ok"}`、`/todos`（API-1）を 200・タスクの一覧で確かめる（8-2 の「疎通の確認」のヘルスチェックと代表 API） |
+| fe | e2c174a0f7582ccf6d6877890a0707bfd3f8196d | `.github/workflows/deploy.yml`（`build-fe`、`deploy-fe`） | be_url（`read-outputs` が `build-fe` のビルドに渡す `VITE_API_BASE_URL`）、fe_bucket_name、fe_distribution_id（`deploy-fe`） | `smoke` が fe_url の `/` を 200・タスク一覧の画面の HTML で確かめる（8-2 の「疎通の確認」の代表画面） |
+| be | e534425673ad62c82bc6739c087b9304f4591728 | `.github/workflows/deploy.yml`（`build-be`、`deploy-be`） | be_instance_id、be_artifact_bucket_name（`deploy-be`） | `smoke` が be_url の `/health` を 200・本文 `{"status":"ok"}`、`/todos`（API-1）を 200・タスクの一覧で確かめる（8-2 の「疎通の確認」のヘルスチェックと代表 API） |
 
 ## ロールバック
 

@@ -27,3 +27,13 @@ output "be_artifact_bucket_name" {
   description = "BE の配布物を置く S3 バケット名（deploy-be が読む）"
   value       = module.be.artifact_bucket_name
 }
+
+output "browser_application_id" {
+  description = "ブラウザのアプリのアプリケーション ID（read-outputs が build-fe の VITE_NEW_RELIC_APPLICATION_ID へ渡す）"
+  value       = module.monitoring.browser_application_id
+}
+
+output "browser_license_key" {
+  description = "ブラウザエージェントのライセンスキー（read-outputs が build-fe の VITE_NEW_RELIC_LICENSE_KEY へ渡す）"
+  value       = module.monitoring.browser_license_key
+}

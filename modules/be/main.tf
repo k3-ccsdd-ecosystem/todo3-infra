@@ -179,8 +179,16 @@ resource "aws_instance" "be" {
 # （EBS ボリュームとボリュームのアタッチ）。保存するデータは暗号化する（NFR-17）
 # ---------------------------------------------------------------------------
 
+# ボリュームの AZ は、ホストに依存しない値（BE のサブネットの AZ）から取る。
+# ホスト（aws_instance.be）の AZ を参照すると、ホストを入れ替える変更で AZ が plan の時点で
+# 未確定になり、データ用のボリュームも置き換え（削除と作成）になる。ホストの入れ替えの後も
+# データを残す要件（NFR-10）に反するため、ホストと同じ AZ をサブネットから独立して取る
+data "aws_subnet" "be" {
+  id = var.subnet_id
+}
+
 resource "aws_ebs_volume" "data" {
-  availability_zone = aws_instance.be.availability_zone
+  availability_zone = data.aws_subnet.be.availability_zone
   size              = 8
   type              = "gp3"
   encrypted         = true

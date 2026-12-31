@@ -8,8 +8,8 @@
   "gate": "GATE-10",
   "title": "試験完了",
   "mode": "artifacts",
-  "checkedAt": "2026-12-31T08:41:42.644Z",
-  "commit": "aebd23a12f2f0db3de63583389fbdaf60c6e6fd3",
+  "checkedAt": "2026-12-31T13:40:59.835Z",
+  "commit": "29546525b8d2999918a6d937e968dc20dfc813fe",
   "dirty": false,
   "rules": "stage-10.json",
   "passed": true,
@@ -20,7 +20,7 @@
     "failed": 0,
     "skipped": 0,
     "errors": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "checks": [
     {
@@ -43,7 +43,15 @@
       "subitem": "10-1",
       "target": "docs/10-system-test/inputs.md",
       "status": "pass",
-      "findings": []
+      "findings": [
+        {
+          "code": "inputs.updated",
+          "severity": "warning",
+          "message": "6-4 E2E 結果（k3-ccsdd-ecosystem/todo3-fe の docs/06-integration/e2e-results.md）が、固定したコミットの後に main で変わっています（2 件。最新: fb1b97e docs: 6-4 E2E 結果）",
+          "file": "docs/10-system-test/inputs.md",
+          "line": 7
+        }
+      ]
     },
     {
       "id": "artifact:integration",

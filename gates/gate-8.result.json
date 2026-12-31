@@ -8,8 +8,8 @@
   "gate": "GATE-8",
   "title": "構築完了",
   "mode": "artifacts",
-  "checkedAt": "2026-12-30T18:46:08.468Z",
-  "commit": "e8e888d6c8b36be3761af1e61ee74c53f191a028",
+  "checkedAt": "2026-12-31T13:12:08.662Z",
+  "commit": "fd61172782cd6866b8b3861a636fafaf7ee3be3e",
   "dirty": false,
   "rules": "stage-8.json",
   "passed": true,
@@ -20,7 +20,7 @@
     "failed": 0,
     "skipped": 0,
     "errors": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "checks": [
     {
@@ -29,7 +29,15 @@
       "subitem": "7-2",
       "target": "docs/07-nfr/inputs.md",
       "status": "pass",
-      "findings": []
+      "findings": [
+        {
+          "code": "inputs.updated",
+          "severity": "warning",
+          "message": "5-7 実行環境要件（k3-ccsdd-ecosystem/todo3-be の docs/05-backend/runtime-requirements.md）が、固定したコミットの後に main で変わっています（1 件。最新: 25fb45a docs: 5-7 実行環境要件）",
+          "file": "docs/07-nfr/inputs.md",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "artifact:architecture",

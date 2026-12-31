@@ -188,6 +188,13 @@ resource "aws_instance" "be" {
   # 既定ではユーザーデータの変更は初回の起動でだけ反映され、ユニットの変更が届かない
   user_data_replace_on_change = true
 
+  # THR-3 の対策（案 2）。インスタンスメタデータに IMDSv2 を強制し、トークン無しの
+  # 取得（IMDSv1）を拒む。SSRF 等でメタデータからロールの資格情報を読まれるのを防ぐ
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
   # ルートボリュームも暗号化する（NFR-17）
   root_block_device {
     encrypted = true

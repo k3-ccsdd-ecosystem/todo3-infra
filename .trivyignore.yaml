@@ -1,0 +1,31 @@
+misconfigurations:
+  - id: AWS-0011
+    paths:
+      - "modules/fe/main.tf"
+    statement: "THR-1: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: AWS-0011
+    paths:
+      - "modules/be/main.tf"
+    statement: "THR-2: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: AWS-0104
+    paths:
+      - "modules/be/main.tf"
+    statement: "THR-4: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: AWS-0164
+    paths:
+      - "modules/network/main.tf"
+    statement: "THR-5: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: AWS-0132
+    paths:
+      - "modules/be/main.tf"
+    statement: "THR-7: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: AWS-0132
+    paths:
+      - "modules/fe/main.tf"
+    statement: "THR-8: 受容（決めた人 kokko333）"
+    expired_at: 2027-03-31

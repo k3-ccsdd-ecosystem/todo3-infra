@@ -48,4 +48,3 @@ export default async function () {
   const mark = http.get(FE + '/', { tags: { tst: tag } });
   check(mark, { 'TST-5 計測の目印の要求が応答する': (r) => r.status === 200 }, { tst: tag });
 }
-</content>

@@ -29,3 +29,14 @@ misconfigurations:
       - "modules/fe/main.tf"
     statement: "THR-8: 受容（決めた人 kokko333）"
     expired_at: 2027-03-31
+vulnerabilities:
+  - id: CVE-2026-162250
+    paths:
+      - "be/package-lock.json"
+    statement: "THR-6: 見送り（決めた人 kokko333）"
+    expired_at: 2027-03-31
+  - id: CVE-2026-162251
+    paths:
+      - "be/package-lock.json"
+    statement: "THR-6: 見送り（決めた人 kokko333）"
+    expired_at: 2027-03-31

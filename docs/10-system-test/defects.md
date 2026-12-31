@@ -9,4 +9,4 @@
 
 | シナリオ | 不具合 | 原因 | Issue | 状態 |
 |---|---|---|---|---|
-| TST-5 | 負荷試験が未計測。SLI-1 の計測の行なし、実測値 —、合格の条件 `<= 3`、実行の URL https://github.com/k3-ccsdd-ecosystem/todo3-infra/actions/runs/52905391509 | 未決定 | — | 未決定 |
+| TST-5 | 負荷試験が未計測。SLI-1 の計測の行なし、実測値 —、合格の条件 `<= 3`、実行の URL https://github.com/k3-ccsdd-ecosystem/todo3-infra/actions/runs/52905391509 | シナリオ | — | 依頼中 |

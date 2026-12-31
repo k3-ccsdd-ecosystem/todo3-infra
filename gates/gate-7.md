@@ -4,19 +4,19 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 7-2 入力記録 | `docs/07-nfr/inputs.md` | 1afec01f971d6f7429b484d519d5300c06d5f048 |
-| 7-3 非機能要件書 | `docs/07-nfr/requirements.md` | 1afec01f971d6f7429b484d519d5300c06d5f048 |
+| 7-2 入力記録 | `docs/07-nfr/inputs.md` | 93201d44e985ae9962599ca730105f668dc0dda3 |
+| 7-3 非機能要件書 | `docs/07-nfr/requirements.md` | 93201d44e985ae9962599ca730105f668dc0dda3 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T18:22:15.699Z
+- 実行日時: 2026-12-31T13:01:07.170Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-7.result.json`
 
 | 検査 | 結果 | 指摘 |
 |---|---|---|
-| 7-2 入力記録 | 合格 | なし |
+| 7-2 入力記録 | 合格 | 警告 1 件: 5-7 実行環境要件（`docs/05-backend/runtime-requirements.md`）が、固定したコミットの後に main で変わっている |
 | 7-3 非機能要件書 | 合格 | なし |
 | ID の形式 | 合格 | なし |
 | ID の重複 | 合格 | なし |
@@ -33,7 +33,7 @@
 - 判定者: kokko333
 - 日付: 2026-12-31
 - 条件: なし
-- 理由: 再判定の契機は入力の更新（fe の段階 6 の再判定 https://github.com/k3-ccsdd-ecosystem/todo3-fe/pull/16 で、計装の依頼の取り込みの後の fe と be に固定先が変わった）。機械チェックは合格し、AI レビューに指摘が無い。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 理由: 入力記録の spec の 2 行を、制約 CST-5 の予算上限の変更（変更の Issue https://github.com/k3-ccsdd-ecosystem/todo3-spec/issues/10 ）の後のコミットに更新し、非機能要件書のコスト上限 NFR-29 を月 20 USD 以内にした。ほかの要件と ID は変わらない。機械チェックは合格で、AI レビューの指摘は無い。警告の、be の 5-7 実行環境要件の固定先の更新は、開いている Issue https://github.com/k3-ccsdd-ecosystem/todo3-infra/issues/10 で受け取る。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した。
 
 ## 引き渡し物
 

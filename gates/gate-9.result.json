@@ -8,8 +8,8 @@
   "gate": "GATE-9",
   "title": "可観測性承認",
   "mode": "artifacts",
-  "checkedAt": "2026-12-31T04:32:00.779Z",
-  "commit": "5daa501f8c137cf804b37d2f525590b87dc9825f",
+  "checkedAt": "2026-12-31T13:24:54.698Z",
+  "commit": "f775fbc9662448745c8095819086e15561770597",
   "dirty": false,
   "rules": "stage-9.json",
   "passed": true,
@@ -20,7 +20,7 @@
     "failed": 0,
     "skipped": 0,
     "errors": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "checks": [
     {
@@ -35,7 +35,15 @@
       "subitem": "7-2",
       "target": "docs/07-nfr/inputs.md",
       "status": "pass",
-      "findings": []
+      "findings": [
+        {
+          "code": "inputs.updated",
+          "severity": "warning",
+          "message": "5-7 実行環境要件（k3-ccsdd-ecosystem/todo3-be の docs/05-backend/runtime-requirements.md）が、固定したコミットの後に main で変わっています（1 件。最新: 25fb45a docs: 5-7 実行環境要件）",
+          "file": "docs/07-nfr/inputs.md",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "artifact:operations",

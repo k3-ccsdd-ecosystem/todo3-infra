@@ -20,7 +20,7 @@
 
 | ID | 要件 | SLI | 操作 | 負荷 | 計測の NRQL | 件数の NRQL | 合格の条件 |
 |---|---|---|---|---|---|---|---|
-| TST-5 | NFR-3 | SLI-1 | API-1 | constant-arrival-rate、1 req/s、50 秒、1 VU | `SELECT max(duration) FROM PageView WHERE appName = 'todo3-fe'` | `SELECT count(*) FROM Transaction WHERE appName = 'todo3-be' AND request.method = 'GET' AND request.uri = '/todos'` | `<= 3` |
+| TST-5 | NFR-3 | SLI-1 | API-1 | shared-iterations、5 反復、1 VU、maxDuration 55 秒 + gracefulStop 5 秒。ブラウザ（chromium）で FE の画面を開き、API-1 でタスク一覧を取得して表示させる | `SELECT max(duration) FROM PageView WHERE appName = 'todo3-fe'` | `SELECT count(*) FROM PageView WHERE appName = 'todo3-fe'` | `<= 3` |
 | TST-6 | NFR-4 | SLI-2 | API-1 | constant-arrival-rate、1 req/s、50 秒、1 VU | `SELECT max(duration) FROM Transaction WHERE appName = 'todo3-be' AND request.method = 'GET' AND request.uri = '/todos'` | `SELECT count(*) FROM Transaction WHERE appName = 'todo3-be' AND request.method = 'GET' AND request.uri = '/todos'` | `<= 1` |
 
 ## リソース使用量

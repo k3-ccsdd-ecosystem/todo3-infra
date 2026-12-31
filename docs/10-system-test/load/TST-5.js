@@ -1,23 +1,28 @@
 // 負荷試験スクリプト TST-5（小項目 10-3）。要件 NFR-3 / SLI-1（FE のタスク一覧の画面の表示時間）。
 // 稼働環境の URL と実行の ID は環境変数で受け取り、スクリプトに書かない。
-// タスク一覧の画面は API-1（GET /todos）でデータを取得して表示するため、その取得に負荷を掛ける。
-// SLI-1 の実測は New Relic のブラウザエージェントの PageView で行う（計測の NRQL）。
-// 操作は GET /todos の読み取りだけで、データを作らない（試験のデータを残さない）。
+// SLI-1 の計測の NRQL は FE の画面の表示（PageView）を見る。PageView は、ブラウザが FE の画面を開き
+// ブラウザエージェントが計測して初めて生じる。HTTP の要求だけでは生じないため、k6 の組み込みの
+// ブラウザ（chromium）で FE の画面を開いて負荷を掛け、計測の NRQL が見るデータ（PageView）を生じさせる。
+// 画面の表示は API-1（GET /todos）でタスク一覧を取得する。読み取りだけで、データを作らない（試験のデータを残さない）。
+// 件数の NRQL（PageView）が、tst を付けて送る目印の HTTP 要求の数に届くことで、SLI の取り込みの完了を待つ。
+// 目印の要求はブラウザで画面を開いた後に 1 反復 1 回だけ送り、ブラウザの要求には tst を付けない（件数と要求の数を一致させる）。
+import { browser } from 'k6/browser';
 import http from 'k6/http';
 import { check } from 'k6';
 
-const BE = (__ENV.BE_URL || '').replace(/\/+$/, '');
+const FE = (__ENV.FE_URL || '').replace(/\/+$/, '');
 
 export const options = {
   scenarios: {
     load: {
-      executor: 'constant-arrival-rate',
-      rate: 1,
-      timeUnit: '1s',
-      duration: '50s',
-      preAllocatedVUs: 1,
-      maxVUs: 1,
+      executor: 'shared-iterations',
+      vus: 1,
+      iterations: 5,
+      maxDuration: '55s',
       gracefulStop: '5s',
+      options: {
+        browser: { type: 'chromium' },
+      },
     },
   },
   thresholds: {
@@ -26,8 +31,21 @@ export const options = {
   },
 };
 
-export default function () {
+export default async function () {
   const tag = 'TST-5';
-  const res = http.get(BE + '/todos', { tags: { tst: tag } });
-  check(res, { 'TST-5 タスク一覧の取得が 200': (r) => r.status === 200 }, { tst: tag });
+  // ブラウザで FE の画面を開き、SLI-1 の PageView を生じさせる（ブラウザの要求には tst を付けない）
+  const page = await browser.newPage();
+  let shown = false;
+  try {
+    const res = await page.goto(FE + '/', { waitUntil: 'networkidle' });
+    shown = res !== null && res.status() === 200;
+    check(res, { 'TST-5 FE の画面が表示される（PageView を生じる）': () => shown }, { tst: tag });
+  } finally {
+    await page.close();
+  }
+  // PageView を生じた後に、tst を付けた目印の HTTP 要求を 1 回送る。
+  // 件数の NRQL（PageView の数）がこの要求の数に届くことで、計測の取り込みの完了を待つ
+  const mark = http.get(FE + '/', { tags: { tst: tag } });
+  check(mark, { 'TST-5 計測の目印の要求が応答する': (r) => r.status === 200 }, { tst: tag });
 }
+</content>

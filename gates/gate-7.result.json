@@ -8,8 +8,8 @@
   "gate": "GATE-7",
   "title": "非機能要件承認",
   "mode": "artifacts",
-  "checkedAt": "2026-12-30T18:22:15.699Z",
-  "commit": "1afec01f971d6f7429b484d519d5300c06d5f048",
+  "checkedAt": "2026-12-31T13:01:07.170Z",
+  "commit": "93201d44e985ae9962599ca730105f668dc0dda3",
   "dirty": false,
   "rules": "stage-7.json",
   "passed": true,
@@ -20,7 +20,7 @@
     "failed": 0,
     "skipped": 0,
     "errors": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "checks": [
     {
@@ -29,7 +29,15 @@
       "subitem": "7-2",
       "target": "docs/07-nfr/inputs.md",
       "status": "pass",
-      "findings": []
+      "findings": [
+        {
+          "code": "inputs.updated",
+          "severity": "warning",
+          "message": "5-7 実行環境要件（k3-ccsdd-ecosystem/todo3-be の docs/05-backend/runtime-requirements.md）が、固定したコミットの後に main で変わっています（1 件。最新: 25fb45a docs: 5-7 実行環境要件）",
+          "file": "docs/07-nfr/inputs.md",
+          "line": 8
+        }
+      ]
     },
     {
       "id": "artifact:requirements",

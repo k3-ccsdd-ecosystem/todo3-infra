@@ -4,29 +4,29 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 8-1 構成図とリソース一覧 | `docs/08-infra/architecture.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
-| 8-2 環境とデプロイ方式 | `docs/08-infra/environments.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
-| 8-3 依頼の一覧 | `docs/08-infra/requests.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
-| 8-5 連携の確認記録 | `docs/08-infra/pipeline.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
-| 8-7 デプロイ手順 | `docs/08-infra/deploy.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
-| 8-8 稼働記録 | `docs/08-infra/operation.md` | e8e888d6c8b36be3761af1e61ee74c53f191a028 |
+| 8-1 構成図とリソース一覧 | `docs/08-infra/architecture.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
+| 8-2 環境とデプロイ方式 | `docs/08-infra/environments.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
+| 8-3 依頼の一覧 | `docs/08-infra/requests.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
+| 8-5 連携の確認記録 | `docs/08-infra/pipeline.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
+| 8-7 デプロイ手順 | `docs/08-infra/deploy.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
+| 8-8 稼働記録 | `docs/08-infra/operation.md` | fd61172782cd6866b8b3861a636fafaf7ee3be3e |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T18:46:08.468Z
+- 実行日時: 2026-12-31T13:12:08.662Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-8.result.json`
 
 | 検査 | 結果 | 指摘 |
 |---|---|---|
-| 7-2 入力記録 docs/07-nfr/inputs.md | 合格 | なし |
-| 8-1 構成図とリソース一覧 docs/08-infra/architecture.md | 合格 | なし |
-| 8-2 環境とデプロイ方式 docs/08-infra/environments.md | 合格 | なし |
-| 8-3 依頼の一覧 docs/08-infra/requests.md | 合格 | なし |
-| 8-5 連携の確認記録 docs/08-infra/pipeline.md | 合格 | なし |
-| 8-7 デプロイ手順 docs/08-infra/deploy.md | 合格 | なし |
-| 8-8 稼働記録 docs/08-infra/operation.md | 合格 | なし |
+| 7-2 入力記録 | 合格 | 警告 1 件。5-7 実行環境要件（k3-ccsdd-ecosystem/todo3-be の `docs/05-backend/runtime-requirements.md`）が、固定したコミットの後に main で変わっている（最新: `25fb45a docs: 5-7 実行環境要件`） |
+| 8-1 構成図とリソース一覧 | 合格 | なし |
+| 8-2 環境とデプロイ方式 | 合格 | なし |
+| 8-3 依頼の一覧 | 合格 | なし |
+| 8-5 連携の確認記録 | 合格 | なし |
+| 8-7 デプロイ手順 | 合格 | なし |
+| 8-8 稼働記録 | 合格 | なし |
 | ID の形式 | 合格 | なし |
 | ID の重複 | 合格 | なし |
 | ID 参照の解決 | 合格 | なし |
@@ -36,18 +36,22 @@
 
 ### AI レビューの所見
 
+- 重大度: 中
+  - 場所: `docs/08-infra/requests.md:12`、`docs/08-infra/environments.md:36`、`modules/be/user_data.sh.tftpl:96`
+  - 反する入力: 固定した入力 5-7（`.ccsdd/inputs/07/todo3-be/docs/05-backend/runtime-requirements.md`、コミット e534425）の実行環境要件と食い違い、requests.md が「依頼なし」の根拠に、固定した入力に無い be の振る舞いを写している
+  - 確かめた事実: 5-7 は be の起動を `node src/server.ts`（`package.json` の `scripts.start` が `node src/server.ts`）とし「追加のビルドを前提にしない」と書き、`/health` エンドポイントと graceful shutdown に触れていない。一方 requests.md:12 は be が `npm run build`（`tsc -p tsconfig.build.json`）で `dist/server.js` を出す、`/health` が 200 と本文 `{"status":"ok"}` を返す、SIGINT・SIGTERM で graceful shutdown を持つ、と書き、environments.md:36 は be ビルドを「npm ci の後に npm run build（dist を作る）」、user_data の `ExecStart` は `node ... dist/server.js`。8-8 の疎通（`operation.md:30,32`）は `/health` と `/todos` を 200 で合格と記録している（製品の振る舞いは成り立っているが、根拠の出典が固定した入力と合わない）。機械チェックの警告（5-7 が固定後に main で変わっている）と対応する
 - 重大度: 低
-  - 場所: `docs/08-infra/architecture.md:60`、`docs/08-infra/architecture.md:67`（「非機能要件との対応」の表）
-  - 次の段階への影響: なし（NFR の網羅と記入の形式は機械チェックで合格。読みやすさの指摘）
-  - 確かめた事実: 構成に対応するリソースが無い非機能要件の対応欄に、`段階 10（負荷試験の上限で、構成に対応するリソースは無い）`・`段階 11（個人情報を扱わない前提で、構成に対応するリソースは無く、評価は段階 11）` のように「段階 n（理由）」の形で書かれた行と、「環境とデプロイ方式」で書かれた行が混在する。どちらも 8-1 の記入の規定（`RES-<n>` ／「環境とデプロイ方式」／「段階 n（理由）」のいずれか）に沿っており、形式違反ではない。基準を一貫させると読み手が追いやすいが、修正は必須ではない
+  - 場所: `docs/08-infra/operation.md:30`、`docs/08-infra/operation.md:32`
+  - 反する規則: テンプレート（`operation.md` の記入の手引き）の「『応答』はステータスと本文の要点」
+  - 確かめた事実: 「疎通」の応答欄が、ヘルスチェックと代表 API で `200（期待: 200）` とステータスだけを書き、8-2 の期待する応答にある本文（ヘルスチェックの `{"status":"ok"}`、代表 API のタスクの一覧（JSON 配列））の要点を書いていない
 
 ## 人の判定
 
 - 判定: 条件付き Go
 - 判定者: kokko333
 - 日付: 2026-12-31
-- 条件: 前の判定の条件 https://github.com/k3-ccsdd-ecosystem/todo3-infra/issues/10 を引き継ぐ（todo3-be の 5-7 実行環境要件に、稼働環境の起動の形を書く）
-- 理由: 再判定の契機は入力の更新（段階 7 の再判定 https://github.com/k3-ccsdd-ecosystem/todo3-infra/pull/17。計装の依頼の取り込みの後の fe と be をデプロイした）。機械チェックは合格し、稼働記録のデプロイと疎通は合格した。AI レビューの指摘は低の 1 件で、修正は必須ではない。前の判定の条件の元（固定先の be の 5-7 実行環境要件が、稼働環境の起動の形と違う）は、固定先のコミットでも変わっていないので、条件を引き継ぐ。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 条件: 前の判定の条件 https://github.com/k3-ccsdd-ecosystem/todo3-infra/issues/10 を引き継ぐ（todo3-be の 5-7 実行環境要件の書き直しを 7-2 の入力記録で受け取り、デプロイをやり直す）
+- 理由: 再判定の契機は、制約 CST-5 の予算上限の変更（変更の Issue https://github.com/k3-ccsdd-ecosystem/todo3-spec/issues/10 ）と、段階 7 の再判定（ https://github.com/k3-ccsdd-ecosystem/todo3-infra/pull/24 ）。段階 8 の成果物は予算上限の値を持たないので、作り直していない。機械チェックは合格した。稼働記録の疎通の代表画面の URL は、HTTP の要求で 200 と HTML の応答を確かめた（ブラウザでの表示は確かめていない）。AI レビューの重大度 中の所見（固定先の be の 5-7 実行環境要件に無い起動の形を根拠にしている）は、前の判定の条件の元と同じで、条件の Issue は開いているので、条件を引き継ぐ。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
 
 ## 引き渡し物
 
